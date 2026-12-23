@@ -13,7 +13,7 @@ set -e
 PROJECT_ID="migracle-gcp-2"
 REGION="us-central1"
 BUCKET_NAME="${PROJECT_ID}-website"
-FRONTEND_UPLOAD_EXCLUDE='node_modules/.*|src/.*|\..*|package.*|webpack.*|tailwind.*|.*\.sh$'
+FRONTEND_UPLOAD_EXCLUDE='node_modules/.*|src/.*|tests/.*|test-results/.*|playwright-report/.*|playwright\..*|\..*|package.*|webpack.*|tailwind.*|.*\.sh$'
 
 # Check command line arguments
 if [ "$1" = "frontend" ]; then

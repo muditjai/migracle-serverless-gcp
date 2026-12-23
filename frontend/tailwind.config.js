@@ -2,6 +2,7 @@
 module.exports = {
   content: [
     "./index.html",
+    "./privacy.html",
     "./src/**/*.{js,jsx}",
   ],
   theme: {

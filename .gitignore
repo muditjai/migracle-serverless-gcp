@@ -54,6 +54,8 @@ worktree/
 
 # Test coverage
 coverage/
+frontend/test-results/
+frontend/playwright-report/
 
 # SASS config files
 .sass-cache

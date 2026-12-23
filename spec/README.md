@@ -61,6 +61,7 @@ migracle-serverless/
 │   ├── dist/                  # Built assets
 │   ├── assets/                # Images
 │   ├── index.html
+│   ├── privacy.html           # Public privacy policy
 │   ├── styles.css
 │   ├── tailwind.config.js
 │   ├── webpack.config.js
@@ -149,7 +150,7 @@ git push origin main
 #### Step 4 - Deploy to the test container on Cloud Run
 See [`ARCHITECTURE.md`](./ARCHITECTURE.md) for the exact service name and gcloud command. The convention: - Frontend → **test** Cloud Run service (or test Cloud Storage bucket `gs://migracle-gcp-2-website-test/` fronted by the same setup) - Cloud Functions → **test**-prefixed function name
 
-When deploying the static frontend to a website bucket, the deployable site surface is limited to `assets/`, `dist/`, `index.html`, and `styles.css`. Helper files such as shell scripts under `assets/` are local tooling only and must never be uploaded.
+When deploying the static frontend to a website bucket, the deployable site surface is limited to `assets/`, `dist/`, `index.html`, `privacy.html`, and `styles.css`. Helper files such as shell scripts under `assets/` are local tooling only and must never be uploaded. Tests, test reports, source files, and package/configuration files are not website assets.
 
 Example (frontend test container):
 ```bash
@@ -220,6 +221,18 @@ npm install
 npm run build      # Build CSS and JS
 python3 -m http.server 3000   # Serve locally
 ```
+
+## Website Privacy and Lead Measurement
+
+The footer and both enquiry forms link to `/privacy.html`. The policy remains readable without JavaScript and describes contact/estimate submissions, Google Cloud storage, Zoho notifications, and configurable advertising measurement. Before production publication, the owner should confirm it matches actual retention, enabled advertising tags, consent controls, and the business's applicable privacy requirements. The page does not implement cookie consent or assert that consent controls already exist.
+
+`GTM-MKDZ94VL` is the website's tag loader. The former standalone Analytics loader and configuration have been removed; tags configured inside GTM remain managed separately.
+
+After a successful API response, the contact and estimate forms call `frontend/src/analytics/trackLead.js`. It clears previous ecommerce/matching data, then queues `generate_lead` with `form_name` set to `contact_form` or `estimate_form`. It does not include contact details, prices, or product metadata. Page loads, clicks, pending requests, and failed submissions do not generate leads. Tracking failure must not interrupt a successfully saved enquiry.
+
+In GTM, configure a Custom Event trigger for `generate_lead` and use it to fire the Reddit Pixel's `Lead` event. If using Reddit's Google-tag/CAPI integration, verify its `generate_lead` to `Lead` mapping and required destination tags instead of adding a duplicate Pixel event. Publish and verify in GTM Preview and Reddit Events Manager; a data-layer push alone does not prove Reddit received the event. This change does not configure or publish the GTM container. Advanced matching is not enabled by the application code; `dataLayer.push` does not itself hash personal data.
+
+Run `npm run build && npm test` in `frontend/` for the Playwright checks. Install the test browser once with `./node_modules/.bin/playwright install chromium` if needed. Tests cover footer navigation, mobile/no-JavaScript policy access, tag markup, and successful/failed lead submissions. All form APIs and advertising requests are mocked; tests do not create leads or send email. Playwright is a development dependency only.
 
 ## DNS Setup
 

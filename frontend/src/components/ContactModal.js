@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Mail, X, Send, ArrowRight } from 'lucide-react';
+import { trackLead } from '../analytics/trackLead';
 
 const ContactModal = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -43,6 +44,7 @@ const ContactModal = () => {
       const data = await response.json();
 
       if (response.ok) {
+        trackLead('contact_form');
         alert('Thank you for your message!');
         setFormState({ name: '', email: '', message: '' });
         setIsOpen(false);
@@ -148,6 +150,9 @@ const ContactModal = () => {
               Sending...
             </span>
           </button>
+          <p className="text-xs text-white/60">
+            See our <a href="/privacy.html" className="underline underline-offset-4">Privacy Policy</a> for how we use your information.
+          </p>
         </form>
 
         <div className="mt-8 p-4 bg-white/5 rounded-lg border border-white/10">
