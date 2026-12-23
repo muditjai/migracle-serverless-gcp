@@ -224,7 +224,7 @@ python3 -m http.server 3000   # Serve locally
 
 ## Website Privacy and Lead Measurement
 
-The footer and both enquiry forms link to `/privacy.html`. The policy remains readable without JavaScript and describes contact/estimate submissions, Google Cloud storage, Zoho notifications, and configurable advertising measurement. Before production publication, the owner should confirm it matches actual retention, enabled advertising tags, consent controls, and the business's applicable privacy requirements. The page does not implement cookie consent or assert that consent controls already exist.
+The footer and contact form link to `/privacy.html`; the estimate form has no notice below its button. The policy remains readable without JavaScript and describes contact/estimate submissions, Google Cloud storage, Zoho notifications, and configurable advertising measurement. Before production publication, the owner should confirm it matches actual retention, enabled advertising tags, consent controls, and the business's applicable privacy requirements. The page does not implement cookie consent or assert that consent controls already exist.
 
 `GTM-MKDZ94VL` is the website's tag loader. The former standalone Analytics loader and configuration have been removed; tags configured inside GTM remain managed separately.
 

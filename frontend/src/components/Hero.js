@@ -66,9 +66,6 @@ const Hero = () => {
               {isSubmitting ? 'Subscribing...' : 'Get a Free Cloud Cost Estimate'}
             </button>
           </form>
-          <p className="mt-3 text-xs text-white/60">
-            See our <a href="/privacy.html" className="underline underline-offset-4">Privacy Policy</a> for how we use your information.
-          </p>
         </div>
 
         <div className="arc-container">

@@ -22,6 +22,12 @@ for (const path of ['/', '/blog/', '/blog/ai-native-cloud-cost-optimization/']) 
   });
 }
 
+test('estimate area omits the privacy notice while the footer keeps the policy link', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('region', { name: 'Introduction' }).getByRole('link', { name: 'Privacy Policy' })).toHaveCount(0);
+  await expect(page.getByRole('contentinfo').getByRole('link', { name: 'Privacy Policy' })).toHaveAttribute('href', '/privacy.html');
+});
+
 test('privacy policy remains readable without JavaScript on mobile', async ({ browser, baseURL }) => {
   const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 375, height: 812 } });
   const page = await context.newPage();
