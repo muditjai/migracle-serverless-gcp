@@ -9,15 +9,15 @@ import Header from './components/Header';
 import Footer from './components/Footer';
 import Hero from './components/Hero';
 import Mission from './components/Mission';
-import Blog from './components/Blog';
 
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
     const isBlogPage = window.location.pathname.startsWith('/blog');
 
     // React component initialization
     
     const blogContainer = document.getElementById('blogRoot');
     if (blogContainer && isBlogPage) {
+        const { default: Blog } = await import('./components/Blog');
         const root = createRoot(blogContainer);
         root.render(<Blog />);
     }

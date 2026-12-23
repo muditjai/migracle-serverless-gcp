@@ -150,9 +150,6 @@ const ContactModal = () => {
               Sending...
             </span>
           </button>
-          <p className="text-xs text-white/60">
-            See our <a href="/privacy.html" className="underline underline-offset-4">Privacy Policy</a> for how we use your information.
-          </p>
         </form>
 
         <div className="mt-8 p-4 bg-white/5 rounded-lg border border-white/10">

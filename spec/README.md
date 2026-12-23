@@ -224,7 +224,7 @@ python3 -m http.server 3000   # Serve locally
 
 ## Website Privacy and Lead Measurement
 
-The footer and contact form link to `/privacy.html`; the estimate form has no notice below its button. The policy remains readable without JavaScript and describes contact/estimate submissions, Google Cloud storage, Zoho notifications, and configurable advertising measurement. Before production publication, the owner should confirm it matches actual retention, enabled advertising tags, consent controls, and the business's applicable privacy requirements. The page does not implement cookie consent or assert that consent controls already exist.
+Only the footer links to `/privacy.html`; neither form contains a privacy notice. The homepage has no Blog navigation link, and blog code loads separately only on blog routes. The policy remains readable without JavaScript and describes contact/estimate submissions, Google Cloud storage, Zoho notifications, and configurable advertising measurement. Before production publication, the owner should confirm it matches actual retention, enabled advertising tags, consent controls, and the business's applicable privacy requirements. The page does not implement cookie consent or assert that consent controls already exist.
 
 `GTM-MKDZ94VL` is the website's tag loader. The former standalone Analytics loader and configuration have been removed; tags configured inside GTM remain managed separately.
 
@@ -233,6 +233,24 @@ After a successful API response, the contact and estimate forms call `frontend/s
 In GTM, configure a Custom Event trigger for `generate_lead` and use it to fire the Reddit Pixel's `Lead` event. If using Reddit's Google-tag/CAPI integration, verify its `generate_lead` to `Lead` mapping and required destination tags instead of adding a duplicate Pixel event. Publish and verify in GTM Preview and Reddit Events Manager; a data-layer push alone does not prove Reddit received the event. This change does not configure or publish the GTM container. Advanced matching is not enabled by the application code; `dataLayer.push` does not itself hash personal data.
 
 Run `npm run build && npm test` in `frontend/` for the Playwright checks. Install the test browser once with `./node_modules/.bin/playwright install chromium` if needed. Tests cover footer navigation, mobile/no-JavaScript policy access, tag markup, and successful/failed lead submissions. All form APIs and advertising requests are mocked; tests do not create leads or send email. Playwright is a development dependency only.
+
+## Test and Production Parity Audit — 2026-12-22
+
+The production homepage JavaScript matched the committed bundle at `ec26456` (SHA-256 prefix `ba99b5ea5886762f`, 220,037 bytes). The test deployment inspected before this change served a newer bundle (`096ed601a3b55913`, 237,852 bytes). Production's public domain and storage origin returned identical HTML, JavaScript, and CSS; the difference was in the deployed artifacts, not just a stale CDN response.
+
+| Area | Finding and resulting source behavior |
+|---|---|
+| Homepage navigation | Test had an extra Blog link and header wrapper. Removed both. The homepage logo again scrolls to the top instead of reloading the page. |
+| Blog JavaScript | Test downloaded all blog content on the homepage. Blog content now loads in a separate chunk only on blog routes. Blog HTML routes were not deployed in either inspected bucket. |
+| Form privacy notices | Neither form now contains a privacy notice. The requested footer privacy link and policy page remain. |
+| Analytics | Test removes the standalone `G-V6D6H6DMHD` tag; production still includes it. Both load `GTM-MKDZ94VL`. This is an intentional pending change. |
+| Lead tracking | Test queues `generate_lead` after successful contact/estimate responses; production does not. This is an intentional pending change. |
+| Homepage content and APIs | No other homepage component copy, validation, endpoint, or request-shape changes were found relative to production's source. Runtime package dependencies are unchanged; Playwright is a development dependency. |
+| Styles | Generated Tailwind files differ. Both deployed copies of `styles.css` were identical; local source also contains older blog-specific additions. The checked homepage elements render identically with the candidate styles. |
+
+Validation compared captured production assets with the candidate build in Chromium at 1280×900 and 390×844. Across 51 selected homepage elements, normalized content, attributes, computed styles, and bounding boxes matched. Both forms produced identical request URLs, methods, JSON bodies, and success messages with mocked responses. The intentional footer addition was excluded from layout comparison. Third-party scripts/fonts were blocked, images used the same local assets, and no live leads were submitted. These checks do not establish parity of GTM-managed tags or real backend behavior.
+
+For future releases, review source differences from the deployed production revision, build once, validate in test, and promote the same complete asset set. Include any JavaScript chunks as well as `bundle.js`; do not independently rebuild production or rely on the historically tracked `dist/` files. Intentional changes above remain pending until the approved assets are promoted.
 
 ## DNS Setup
 

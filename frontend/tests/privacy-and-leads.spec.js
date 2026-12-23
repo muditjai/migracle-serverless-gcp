@@ -14,6 +14,9 @@ test.beforeEach(async ({ page, baseURL }) => {
 for (const path of ['/', '/blog/', '/blog/ai-native-cloud-cost-optimization/']) {
   test(`footer opens the privacy policy from ${path}`, async ({ page }) => {
     await page.goto(path);
+    if (path.startsWith('/blog/')) {
+      await expect(page.locator('#blogRoot h1')).toBeVisible();
+    }
     await page.getByRole('contentinfo').getByRole('link', { name: 'Privacy Policy' }).click();
     await expect(page).toHaveURL(/\/privacy\.html$/);
     await expect(page.getByRole('heading', { name: 'Privacy Policy', exact: true })).toBeVisible();
@@ -22,10 +25,22 @@ for (const path of ['/', '/blog/', '/blog/ai-native-cloud-cost-optimization/']) 
   });
 }
 
-test('estimate area omits the privacy notice while the footer keeps the policy link', async ({ page }) => {
+test('homepage omits blog navigation and both form privacy notices but keeps the footer link', async ({ page }) => {
+  const requestedScripts = [];
+  page.on('request', request => {
+    if (request.resourceType() === 'script') requestedScripts.push(request.url());
+  });
   await page.goto('/');
+  await expect(page.getByRole('button', { name: 'Contact Us' })).toBeVisible();
+  await expect(page.locator('header a[href="/blog/"]')).toHaveCount(0);
+  await expect(page.locator('header a.logo')).toHaveAttribute('href', '#');
   await expect(page.getByRole('region', { name: 'Introduction' }).getByRole('link', { name: 'Privacy Policy' })).toHaveCount(0);
   await expect(page.getByRole('contentinfo').getByRole('link', { name: 'Privacy Policy' })).toHaveAttribute('href', '/privacy.html');
+  await page.getByRole('button', { name: 'Contact Us' }).click();
+  await expect(page.getByPlaceholder('Your name', { exact: true })).toBeVisible();
+  await expect(page.locator('#contactModal a[href="/privacy.html"]')).toHaveCount(0);
+  const applicationScripts = requestedScripts.map(url => new URL(url).pathname).filter(path => path.startsWith('/dist/'));
+  expect(applicationScripts).toEqual(['/dist/bundle.js']);
 });
 
 test('privacy policy remains readable without JavaScript on mobile', async ({ browser, baseURL }) => {
